@@ -1,0 +1,39 @@
+name: Publish verified AXI Windows 4.4.5.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-windows-4451.yml'
+permissions:
+  contents: write
+concurrency: axi-windows-4451-release
+jobs:
+  publish:
+    if: github.repository == 'brawlstarsgame9098-design/AxiMotion'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: brawlstarsgame9098-design/AxiMotion
+      BLOB_SHA: 61df80280d2742979175dbc79348ae931a050fbc
+      FILE: AXI-4.4.5.1-Setup-Online-x64.exe
+      EXPECTED_SHA256: 7e72d31fa4ba5008929c306e646faa11031c2abeb6d58ac048ce23c7119a2776
+    steps:
+      - name: Fetch verified installer from untracked Git object and publish assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/axi-release"
+          cd "$RUNNER_TEMP/axi-release"
+          gh api "repos/$GH_REPO/git/blobs/$BLOB_SHA" --jq .content | base64 --decode > "$FILE"
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$FILE" > "$FILE.sha256"
+          sha256sum -c "$FILE.sha256"
+          tag=windows-v4.4.5.1
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" "$FILE" "$FILE.sha256" --title "AXI для Windows 4.4.5.1 — открытый тест" --notes "Ревизия 4.4.5 с консервативной обфускацией кода движка. Формат проектов, функциональность и нативный интерфейс сохранены. Проверены реальная установка, импорт, монтаж, сохранение, воспроизведение и экспорт 30/60 FPS на Windows CI. Установщик пока без доверенной цифровой подписи. SHA-256 приложен." --target 94ff34b6f41cdcfdded1f7b7f8f7e777e0c05840 --prerelease --latest=false
+          fi
+          mkdir verified
+          gh release download "$tag" --pattern "$FILE" --pattern "$FILE.sha256" --dir verified
+          (cd verified; sha256sum -c "$FILE.sha256")
+          cmp "$FILE" "verified/$FILE"
+          cmp "$FILE.sha256" "verified/$FILE.sha256"
