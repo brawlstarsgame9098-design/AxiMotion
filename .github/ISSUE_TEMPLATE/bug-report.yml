@@ -1,0 +1,53 @@
+name: Сообщить о баге AXI
+description: Ошибка при установке, монтаже, воспроизведении или экспорте
+title: "[Баг]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Проверьте [известные ограничения](https://github.com/brawlstarsgame9098-design/AxiMotion/blob/main/KNOWN_ISSUES.md). Отчёт публичный: не прикладывайте токены, личные данные и приватные проекты."
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Платформа
+      options:
+        - Windows
+        - Android
+        - Сайт / скачивание
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия AXI
+      placeholder: "4.4.5 или 4.5"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Устройство и система
+      description: Для Windows укажите CPU, GPU, ОЗУ и версию Windows. Для Android — модель, версию ОС.
+      placeholder: RTX 2060 Super, i5-10400F, 16 ГБ, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести ошибку
+      description: Опишите действия по порядку, включая настройки проекта и тип исходных файлов, если это важно.
+      placeholder: "1. Импортировал видео и звук. 2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Что ожидали и что произошло
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Запись экрана, текст ошибки или очищенные логи
+      description: Не добавляйте личные данные или файлы, которые нельзя публиковать.
+    validations:
+      required: false

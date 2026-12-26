@@ -15,12 +15,12 @@
     });
   }
   copy('copy-windows','windows-hash');copy('copy-android','android-hash');
-  $('report-link').addEventListener('click',()=>{$('feedback').open=true;});
   $('save').addEventListener('click',()=>{
     const text=$('note').value.trim(),status=$('feedback-status');
     if(!text){status.textContent='Добавьте описание ошибки.';$('note').focus();return;}
-    const blob=new Blob(['AXI '+(release.version||'4.4.5')+'\n'+text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download='AXI-feedback.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Описание сохранено.';
+    const platform=$('feedback-platform').value, version=platform==='android'?(release.android?.version||'4.5'):(release.version||'4.4.5');
+    const blob=new Blob(['AXI '+platform+' '+version+'\n'+text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='AXI-feedback.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Описание сохранено. Прикрепите файл к баг-репорту на GitHub.';
   });
   /* A hand-built geometric sculpture of the AXI mark, not a video or editor screenshot. */
   const canvas=$('art'), fallback=$('art-fallback'),box=$('sculpture'),ctl=$('motion-control'),explodeBtn=$('explode-control');
