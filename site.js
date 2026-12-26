@@ -18,7 +18,7 @@
   $('save').addEventListener('click',()=>{
     const text=$('note').value.trim(),status=$('feedback-status');
     if(!text){status.textContent='Добавьте описание ошибки.';$('note').focus();return;}
-    const platform=$('feedback-platform').value, version=platform==='android'?(release.android?.version||'4.5'):(release.version||'4.4.5');
+    const platform=$('feedback-platform').value, version=platform==='android'?(release.android?.version||'4.5'):(release.version||'4.4.5.1');
     const blob=new Blob(['AXI '+platform+' '+version+'\n'+text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download='AXI-feedback.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Описание сохранено. Прикрепите файл к баг-репорту на GitHub.';
   });
