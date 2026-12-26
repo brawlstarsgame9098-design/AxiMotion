@@ -1,0 +1,45 @@
+name: Publish existing AXI beta downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-existing-beta.yml'
+permissions:
+  contents: write
+concurrency: axi-existing-beta-releases
+jobs:
+  publish:
+    if: github.repository == 'brawlstarsgame9098-design/AxiMotion'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout verified public distribution files
+        uses: actions/checkout@v4
+        with:
+          ref: 91c60308a400b0cb07e4d397c86dd6dd4713aa39
+          persist-credentials: false
+      - name: Verify and publish immutable versioned downloads
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: brawlstarsgame9098-design/AxiMotion
+        run: |
+          set -euo pipefail
+          cd downloads
+          sha256sum -c AXI-4.4.5-Setup-Online-x64.exe.sha256
+          sha256sum -c AXI-4.5-Android.apk.sha256
+          target=91c60308a400b0cb07e4d397c86dd6dd4713aa39
+          publish() {
+            local tag="$1" title="$2" file="$3" note="$4"
+            if ! gh release view "$tag" > /dev/null 2>&1; then
+              gh release create "$tag" "$file" "$file.sha256" --title "$title" --notes "$note" --target "$target" --prerelease --latest=false
+            fi
+            local dest
+            dest=$(mktemp -d)
+            gh release download "$tag" --pattern "$file" --pattern "$file.sha256" --dir "$dest"
+            (cd "$dest"; sha256sum -c "$file.sha256")
+            cmp "$file" "$dest/$file"
+            cmp "$file.sha256" "$dest/$file.sha256"
+          }
+          publish windows-v4.4.5 "AXI для Windows 4.4.5 — открытый тест" AXI-4.4.5-Setup-Online-x64.exe "Онлайн-установщик для Windows 11 x64. Исправления управления воспроизведением и аудиокэша. EXE без доверенной цифровой подписи: Windows может предупредить о неизвестном издателе. Сверьте SHA-256 и сохраняйте резервные копии проектов. Сообщить о проблеме: https://github.com/brawlstarsgame9098-design/AxiMotion/issues"
+          publish android-v4.5 "AXI для Android 4.5 — открытый тест" AXI-4.5-Android.apk "Тестовая сборка для Android 13 и новее, подписана ключом AXI, versionCode 11. Устанавливается поверх версии 4.5.x с тем же идентификатором и подписью. Не удаляйте приложение при обновлении. Возможны ошибки; сохраняйте резервные копии проектов. Сообщить о проблеме: https://github.com/brawlstarsgame9098-design/AxiMotion/issues"
