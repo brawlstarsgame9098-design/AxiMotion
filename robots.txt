@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://brawlstarsgame9098-design.github.io/AxiMotion/sitemap.xml
